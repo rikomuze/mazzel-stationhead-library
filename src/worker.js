@@ -96,7 +96,11 @@ async function listVideos(env, url) {
   if (!PUBLIC_FOLDERS.includes(prefix)) {
     return json({ error: "このフォルダは公開されていません" }, 403);
   }
-  return json({ videos: await collect(env, prefix) });
+  const res = json({ videos: await collect(env, prefix) });
+  // GitHub Pages版（rikomuze.github.io）の「配信系」ページから一覧を読めるようにする
+  res.headers.set("access-control-allow-origin", "https://rikomuze.github.io");
+  res.headers.set("vary", "origin");
+  return res;
 }
 
 const THUMB_PREFIX = "_thumbs/";
